@@ -62,6 +62,8 @@ python-dotenv
 
 fastapi
 uvicorn[standard]
+streamlit
+rich
 
 
 # ==========================================

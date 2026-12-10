@@ -3,12 +3,12 @@ from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
 load_dotenv()
-from langchain_core.output_parsers import StructuredOutputParser
+from langchain_core.output_parsers import StrOutputParser
 from tools import research, web_scrape
 from langchain_groq import ChatGroq
 
 load_dotenv()
-llm = ChatGroq(model = "qwen/qwen3-32b", temperature=0 )
+llm = ChatGroq(model = "openai/gpt-oss-120b", temperature=0 , max_tokens = 1024 )
 
 # agent
 def build_search_agent():
@@ -17,16 +17,37 @@ def build_search_agent():
         tools = [research],
     )
 
+# Earlier it was simple , added system prompt as now scarping multiple urls
 def build_scrape_agent():
     return create_agent(
         model = llm,
         tools = [web_scrape],
+        system_prompt="""
+        You are an expert web research reader.
+
+        Your task:
+        1. Read the research results provided by the user.
+        2. Identify the two most relevant URLs.
+        3. Call web_scrape exactly once with both URLs.
+        4. Summarise the useful information extracted from each website.
+
+        Rules:
+        - Never invent URLs.
+        - Do not call the tool more than once.
+        - Focus on information relevant to the research topic.
+        - Keep your final response concise.
+        """
     )
 
+
 writer_prompt = ChatPromptTemplate.from_messages([
-    {
-        "system": "You are an expert research writer. Write clear, structured and insightful reports.",
-        "human": """Write a detailed research report on the topic below.
+    (
+        "system",
+        "You are an expert research writer. Write clear, structured and insightful reports."
+    ),
+    (
+        "human",
+        """Write a detailed research report on the topic below.
 
         Topic: {topic}
 
@@ -39,33 +60,40 @@ writer_prompt = ChatPromptTemplate.from_messages([
         Key Findings (minimum 3 well-explained points)
         Conclusion
         Sources (list all URLs found in the research)
+
         Be detailed, factual and professional."""
-    }
+    )
 ])
 
-writer_chain = writer_prompt | llm | StructuredOutputParser()
+writer_chain = writer_prompt | llm | StrOutputParser()
+
 
 critic_prompt = ChatPromptTemplate.from_messages([
-    {
-        "system": "You are a sharp and constructive research critic. Be honest and specific.",
-        "human": """Review the research report below and evaluate it strictly.
+    (
+        "system",
+        "You are a sharp and constructive research critic. Be honest and specific."
+    ),
+    (
+        "human",
+        """Review the research report below and evaluate it strictly.
 
         Report:
         {report}
+
         Respond in this exact format:
+
         Score: X/10
+
         Strengths:
         ...
         ...
+
         Areas to Improve:
         ...
-        ... 
-        
-        One Line Verdict  : ... """
-    }
+        ...
+
+        One Line Verdict: ..."""
+    )
 ])
 
-critic_chain = critic_prompt | llm | StructuredOutputParser()
-
-
-
+critic_chain = critic_prompt | llm | StrOutputParser()
