@@ -6,6 +6,7 @@ load_dotenv()
 from langchain_core.output_parsers import StrOutputParser
 from tools import research, web_scrape
 from langchain_groq import ChatGroq
+import streamlit as st
 
 load_dotenv()
 
