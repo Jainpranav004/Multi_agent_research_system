@@ -9,12 +9,18 @@ from langchain_groq import ChatGroq
 
 load_dotenv()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+try:
+    GROQ_API_KEY = (
+        os.getenv("GROQ_API_KEY")
+        or st.secrets["GROQ_API_KEY"]
+    )
+except (KeyError, FileNotFoundError):
+    GROQ_API_KEY = None
 
 if not GROQ_API_KEY:
     raise ValueError(
         "GROQ_API_KEY is missing. "
-        "Configure it in Streamlit Cloud Secrets."
+        "Add it to Streamlit Cloud Secrets."
     )
 
 llm = ChatGroq(
