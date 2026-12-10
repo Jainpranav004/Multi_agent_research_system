@@ -8,21 +8,31 @@ from tools import research, web_scrape
 from langchain_groq import ChatGroq
 import streamlit as st
 
+
 load_dotenv()
 
-try:
-    GROQ_API_KEY = (
-        os.getenv("GROQ_API_KEY")
-        or st.secrets["GROQ_API_KEY"]
-    )
-except (KeyError, FileNotFoundError):
-    GROQ_API_KEY = None
+def get_api_key(key_name):
+    # First check local environment
+    value = os.getenv(key_name)
+
+    if value:
+        return value
+
+    # Then check Streamlit Cloud Secrets
+    try:
+        value = st.secrets.get(key_name)
+        if value:
+            return value
+    except Exception as e:
+        st.error(f"Secrets access error: {type(e).__name__}")
+
+    return None
+
+
+GROQ_API_KEY = get_api_key("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
-    raise ValueError(
-        "GROQ_API_KEY is missing. "
-        "Add it to Streamlit Cloud Secrets."
-    )
+    raise ValueError("Groq API key is not configured.")
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
