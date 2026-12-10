@@ -3,17 +3,14 @@
 import streamlit as st
 import os
 
-st.write("Environment key exists:",
-         bool(os.getenv("GROQ_API_KEY")))
+# st.write("Environment key exists:",
+#          bool(os.getenv("GROQ_API_KEY")))
 
-st.write("Streamlit secret exists:",
-         "GROQ_API_KEY" in st.secrets)
+# st.write("Streamlit secret exists:",
+#          "GROQ_API_KEY" in st.secrets)
 
-st.write("Tavily secret exists:",
-         "TAVILY_API_KEY" in st.secrets)
-
-from pipeline import run_research_pipeline
-
+# st.write("Tavily secret exists:",
+#          "TAVILY_API_KEY" in st.secrets)
 
 
 from pipeline import run_research_pipeline
