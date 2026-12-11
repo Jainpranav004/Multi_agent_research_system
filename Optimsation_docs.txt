@@ -1,0 +1,278 @@
+Multi-Agent AI Research System
+PROJECT PROGRESS & TECHNICAL INTERVIEW REPORT
+Architecture implemented
+Optimisation in progress
+
+1. Project overview
+We are building a Multi-Agent AI Research System using Python, LangChain, Groq LLMs, Tavily Search API and BeautifulSoup.
+
+The system automates the research process by delegating different responsibilities to specialised agents rather than relying on one large LLM prompt.
+
+Objective: Given a research topic, the system discovers relevant sources, extracts information from websites, generates a structured report and evaluates its quality.
+Technology stack
+Technology	Purpose
+Python	Pipeline orchestration
+LangChain create_agent()	Tool-using agents
+Groq	LLM inference
+Tavily	Web research and search
+Requests	HTTP requests
+BeautifulSoup	HTML parsing and text extraction
+ThreadPoolExecutor	Concurrent web scraping
+dotenv	API key management
+
+2. Architecture implemented so far
+User Input
+
+Research topic
+
+
+Agent 1: Research Agent
+LangChain create_agent()
+- Calls Tavily research tool.
+- Retrieves up to 3 search results.
+- Collects titles, snippets and URLs.
+
+
+Agent 2: Reader Agent
+LangChain create_agent()
+- Receives research results.
+- Selects 2 relevant URLs.
+- Calls scrape_multiple() once.
+- Processes both scraping tasks concurrently.
+
+
+Writer Chain
+LLM Chain
+Generates introduction, key findings, conclusion and sources.
+
+
+Critic Chain
+LLM Chain
+Scores the report and identifies strengths and improvements.
+
+
+Final Research Report
+
+
+Important: The two agents use LLM-based decision-making and tool calling. Writer and Critic are specialised LLM chains, not additional autonomous agents. Python currently orchestrates the stages using a shared dictionary.
+3. Improvements made
+A. Multi-URL concurrent scraping
+Earlier implementation:
+@tooldef web_scrape(url: str) -> str:    ...
+
+
+
+The tool accepted one URL per call.
+
+New implementation:
+@tooldef scrape_multiple(urls: list[str]) -> str:    ...
+
+
+
+We introduced:
+with ThreadPoolExecutor(max_workers=2) as executor:    scraped_results = executor.map(web_scrape.invoke, urls)
+
+
+
+This allows two websites to be scraped concurrently.
+
+Why it is better:
+- Reduces sequential waiting.
+- Makes better use of network I/O.
+- Allows the Reader Agent to retrieve multiple sources through one tool invocation.
+- Preserves the Reader Agent's decision-making role.
+B. Better Reader Agent instructions
+We added instructions to:
+- Select the two most relevant URLs.
+- Call the scraping tool once with both URLs.
+- Avoid invented URLs.
+- Return concise, topic-relevant information.
+This reduces unnecessary tool calls and gives the agent a more focused responsibility.
+C. Corrected output handling
+We fixed the Critic Chain output handling.
+
+Previously, the pipeline tried to access:
+critic_result['messages'][-1].content
+
+
+
+But StrOutputParser() returns a string.
+
+We corrected it to:
+state["critic_report"] = critic_chain.invoke({    "report": state["final_report"]})
+
+
+
+This prevents a runtime error at the critic stage.
+
+4. Performance improvements: numbers and percentages
+This is where you need to be careful during an interview: we have implemented optimisations, but we have not yet benchmarked them. So we can calculate theoretical improvements, but should not present them as measured results.
+A. Scraping latency
+Assume two websites take the following time to scrape:
+Metric	Sequential	Concurrent
+Website 1	3 seconds	3 seconds
+Website 2	4 seconds	4 seconds
+Total scraping time	7 seconds	4 seconds
+
+Illustrative performance comparison
+
+Assuming the two HTTP requests take 3 and 4 seconds respectively.
+Sequential scraping
+7 sec
+
+
+
+
+Concurrent scraping
+4 sec
+
+
+
+
+
+42.9%
+Illustrative latency reduction
+
+1.75×
+Illustrative speedup
+
+
+
+The calculation is:
+\[
+T_{\text{sequential}}=T_1+T_2
+\]
+
+\[
+T_{\text{concurrent}}\approx\max(T_1,T_2)
+\]
+
+\[
+\text{Time saved}=
+\frac{T_{\text{sequential}}-T_{\text{concurrent}}}
+{T_{\text{sequential}}}\times100
+\]
+
+For two equally slow websites, the theoretical scraping-stage reduction can approach 50%. Actual results depend on network latency, server response times, failures and processing overhead.
+B. Tool-call reduction
+Metric	Earlier design	Updated design
+URLs to scrape	2	2
+Scraper tool calls	Up to 2	1
+HTTP requests	2	2
+Concurrent workers	1 at a time	2
+
+50% fewer scraper tool invocations
+This is a reduction in tool invocations, not necessarily a 50% reduction in total LLM calls.
+C. Token consumption
+We have not yet measured token consumption.
+Area	Expected impact	Measurement status
+Research results	Limited to 3 results	Configured
+Reader input	Limited to first 800 characters of search output	Configured
+Scraped content	Up to 1200 characters per URL	Configured
+Reader tool calls	One combined scraping call	Implemented in code; runtime verification pending
+Groq input tokens	Potential reduction from less redundant context	Not measured
+Groq output tokens	Potential reduction from concise instructions	Not measured
+
+Don't claim a specific percentage of token savings yet. Concurrent execution reduces waiting time, but does not inherently reduce the amount of text sent to the LLM.
+
+5. How is this better than a basic research chatbot?
+Basic single-agent chatbot	Our multi-agent system
+One general-purpose assistant	Specialised research and reading agents
+Often relies on one search response	Searches and extracts information from multiple sources
+May generate answers from snippets	Reads actual webpage content
+One large responsibility	Responsibilities divided by stage
+No dedicated report evaluation	Separate Critic Chain
+Sequential scraping is common	Concurrent scraping of two URLs
+Difficult to extend specialised tasks	Individual components can be extended independently
+
+Key technical advantages
+1. Modularity: Each agent has a distinct responsibility and can be independently modified.
+2. Tool calling: Agents decide when and how to use external tools.
+3. Parallel I/O: Multiple websites can be scraped simultaneously.
+4. Structured generation: The Writer follows a predefined report format.
+5. Quality evaluation: The Critic provides a separate evaluation of the generated report.
+6. Extensibility: Future agents can handle fact-checking, citation validation or domain-specific research.
+One qualification: multi-agent systems are not automatically more accurate than single-agent systems. Their value comes from appropriate task separation, specialised instructions and verification.
+6. What is implemented versus what is pending?
+Feature	Current status
+Tavily research tool	Implemented
+Research Agent using create_agent()	Implemented
+Reader Agent using create_agent()	Updated
+Single-URL scraping	Implemented
+Multiple-URL concurrent scraping	Code added; runtime test pending
+Writer Chain	Implemented
+Critic Chain	Implemented
+Critic output bug fix	Provided; runtime verification pending
+Shared state dictionary	Implemented
+LangGraph StateGraph orchestration	Pending
+Retry and robust error handling	Pending
+Token usage monitoring	Pending
+Performance benchmarking	Pending
+Critic-driven report revision	Pending
+
+
+7. Interview-ready project explanation
+Here is how I would explain the project in an interview without exaggerating the results.
+Multi-Agent AI Research System
+I developed a multi-agent AI research system using Python, LangChain, Groq and the Tavily Search API to automate the process of researching a given topic and generating structured reports.
+
+The system consists of two specialised LLM agents. The first is a Research Agent that uses Tavily to discover relevant sources and retrieve their titles, URLs and content snippets. The second is a Reader Agent that analyses these search results, selects the most relevant URLs and extracts information from the actual webpages using Requests and BeautifulSoup.
+
+One important optimisation I implemented was concurrent web scraping using Python's ThreadPoolExecutor. Instead of processing two websites sequentially, the scraping tool accepts a list of URLs and processes both concurrently. This reduces the number of scraper tool invocations from up to two to one and can significantly reduce scraping latency.
+
+After information extraction, a Writer Chain generates a structured report containing an introduction, key findings, conclusion and sources. A separate Critic Chain evaluates the generated report and identifies its strengths and areas for improvement.
+
+I also used LangChain's create_agent() to give agents access to specialised tools, while Python manages the workflow and passes information between stages.
+
+The current implementation focuses on modularity, tool calling, concurrent I/O and report evaluation. Performance benchmarking, token tracking, robust error handling and LangGraph-based orchestration are planned improvements.
+
+
+
+
+8. Questions an interviewer might ask
+Q1. Why did you use multiple agents instead of one LLM?
+
+Because research, source selection and content extraction are different responsibilities. Separating them makes the system modular, easier to debug and easier to extend.
+
+Q2. What is the difference between an agent and a chain?
+
+A chain follows a predefined sequence of operations. An agent can reason about its task, decide which available tool to invoke and use the tool's result to continue its work.
+
+Q3. Why use ThreadPoolExecutor instead of multiprocessing?
+
+Web scraping is primarily I/O-bound. Threads allow multiple HTTP requests to wait for network responses concurrently without the overhead of creating separate processes.
+
+Q4. Does concurrent scraping reduce LLM token consumption?
+
+Not directly. It reduces scraping latency and can reduce tool interaction overhead. Token consumption depends on the prompts, tool outputs and LLM responses.
+
+Q5. What happens if one website fails?
+
+Our current implementation still needs more robust per-URL error handling. The next improvement will ensure that one failed website does not prevent us from processing the other.
+
+Q6. Why use Groq?
+
+Groq provides access to fast LLM inference through an API and allows us to experiment with tool-using agents without depending on OpenAI API access.
+
+9. Actual benchmark: what we should measure next
+Before putting performance numbers on your resume, let's run a controlled benchmark.
+
+We should test at least 10 research topics and record:
+- Average total execution time.
+- Average scraping time (sequential vs concurrent).
+- Number of LLM requests.
+- Total input and output tokens.
+- Tool invocation count.
+- Failed URL percentage.
+- Report quality score.
+Use this calculation for the final benchmark:
+\[
+\text{Latency improvement} =
+\frac{T_{\text{old}}-T_{\text{new}}}{T_{\text{old}}}\times100
+\]
+
+\[
+\text{Token reduction} =
+\frac{Tokens_{\text{old}}-Tokens_{\text{new}}}
+{Tokens_{\text{old}}}\times100
+\]

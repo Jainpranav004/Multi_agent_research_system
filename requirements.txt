@@ -94,6 +94,7 @@ loguru
 
 markdown
 beautifulsoup4
+fpdf2
 
 
 # ==========================================

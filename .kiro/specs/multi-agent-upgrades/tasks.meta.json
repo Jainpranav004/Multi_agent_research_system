@@ -1,0 +1,288 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `get_llm()` factory with priority rules": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984191531
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984203200
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986193993
+      }
+    ],
+    "1.2 Update agent and chain builders to accept optional `llm` parameter": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984191822
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986197545
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986213190
+      }
+    ],
+    "2.1 Update `run_research_pipeline()` signature and LLM construction": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192044
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986217188
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986251748
+      }
+    ],
+    "3. Upgrade 1 — Add model configuration sidebar to `app.py`": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192237
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986255596
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986276672
+      }
+    ],
+    "4. Checkpoint — Upgrade 1 complete": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192325
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986280565
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986788695
+      }
+    ],
+    "5.1 Create `_ReportPDF` subclass with header and footer": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192492
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986792726
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986832431
+      }
+    ],
+    "5.2 Implement `generate_pdf()` public function": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192565
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986835912
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796988657095
+      }
+    ],
+    "5.3 Implement Markdown-to-PDF body rendering in `_render_body()`": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192641
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796988662624
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989144314
+      }
+    ],
+    "6. Upgrade 2 — Add PDF download button to `app.py`": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192690
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989152223
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989211136
+      }
+    ],
+    "7. Checkpoint — Upgrade 2 complete": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192803
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989216303
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989693757
+      }
+    ],
+    "8.1 Add timing and token tracking per step": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192863
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986796247
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986832646
+      }
+    ],
+    "8.2 Implement `_extract_tokens()` helper": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192909
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986836174
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796988657412
+      }
+    ],
+    "8.3 Compute and attach totals to pipeline state": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984192954
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796988662954
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989144967
+      }
+    ],
+    "9. Upgrade 3 — Add Performance tab to `app.py`": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984193038
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989152726
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989211661
+      }
+    ],
+    "10. Final checkpoint — All upgrades integrated": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796984193121
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989701873
+      },
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796995738151
+      }
+    ],
+    "1. Upgrade 1 — Refactor `agents.py` for configurable LLM": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986213231
+      }
+    ],
+    "2. Upgrade 1 — Wire model/key config through the pipeline": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796986251829
+      }
+    ],
+    "5. Upgrade 2 — Implement `pdf_generator.py`": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989144658
+      }
+    ],
+    "8. Upgrade 3 — Instrument `pipeline.py` for performance tracking": [
+      {
+        "executionId": "0d83d034-3666-4a4b-99c8-c364405c9c14",
+        "chatSessionId": "sess_f64a8714-2b1a-401f-bd7d-369955161300",
+        "timestamp": 1796989145330
+      }
+    ]
+  }
+}

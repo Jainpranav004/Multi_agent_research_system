@@ -10,6 +10,8 @@ import streamlit as st
 
 load_dotenv()
 
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+
 def get_api_key(key_name):
     # First check local environment
     value = os.getenv(key_name)
@@ -28,30 +30,47 @@ def get_api_key(key_name):
     return None
 
 
-GROQ_API_KEY = get_api_key("GROQ_API_KEY")
+def get_llm(model_name: str | None = None, api_key: str | None = None) -> ChatGroq:
+    """
+    Return a ChatGroq instance.
 
-if not GROQ_API_KEY:
-    raise ValueError("Groq API key is not configured.")
+    Priority rules:
+    - api_key:   caller-supplied value > GROQ_API_KEY env/secret
+    - model_name: caller-supplied value > DEFAULT_MODEL
+    """
+    resolved_key = api_key or get_api_key("GROQ_API_KEY")
+    if not resolved_key:
+        raise ValueError("Groq API key is not configured.")
 
-llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0,
-    max_tokens=1024,
-    api_key=GROQ_API_KEY
-)
+    resolved_model = model_name or DEFAULT_MODEL
 
-# agent
-def build_search_agent():
-    return create_agent(
-        model = llm,
-        tools = [research],
+    return ChatGroq(
+        model=resolved_model,
+        temperature=0,
+        max_tokens=1024,
+        api_key=resolved_key,
     )
 
-# Earlier it was simple , added system prompt as now scarping multiple urls
-def build_scrape_agent():
+
+# ---------------------------------------------------------------------------
+# Agent builders — each accepts an llm instance so the pipeline controls it
+# ---------------------------------------------------------------------------
+
+def build_search_agent(llm: ChatGroq | None = None):
+    if llm is None:
+        llm = get_llm()
     return create_agent(
-        model = llm,
-        tools = [web_scrape],
+        model=llm,
+        tools=[research],
+    )
+
+
+def build_scrape_agent(llm: ChatGroq | None = None):
+    if llm is None:
+        llm = get_llm()
+    return create_agent(
+        model=llm,
+        tools=[web_scrape],
         system_prompt="""
         You are an expert web research reader.
 
@@ -66,9 +85,13 @@ def build_scrape_agent():
         - Do not call the tool more than once.
         - Focus on information relevant to the research topic.
         - Keep your final response concise.
-        """
+        """,
     )
 
+
+# ---------------------------------------------------------------------------
+# Chain builders — same approach
+# ---------------------------------------------------------------------------
 
 writer_prompt = ChatPromptTemplate.from_messages([
     (
@@ -94,9 +117,6 @@ writer_prompt = ChatPromptTemplate.from_messages([
         Be detailed, factual and professional."""
     )
 ])
-
-writer_chain = writer_prompt | llm | StrOutputParser()
-
 
 critic_prompt = ChatPromptTemplate.from_messages([
     (
@@ -126,4 +146,23 @@ critic_prompt = ChatPromptTemplate.from_messages([
     )
 ])
 
-critic_chain = critic_prompt | llm | StrOutputParser()
+
+def build_writer_chain(llm: ChatGroq | None = None):
+    if llm is None:
+        llm = get_llm()
+    return writer_prompt | llm | StrOutputParser()
+
+
+def build_critic_chain(llm: ChatGroq | None = None):
+    if llm is None:
+        llm = get_llm()
+    return critic_prompt | llm | StrOutputParser()
+
+
+# ---------------------------------------------------------------------------
+# Module-level defaults — kept so any external code that imported these
+# directly continues to work without changes.
+# ---------------------------------------------------------------------------
+
+writer_chain = build_writer_chain()
+critic_chain = build_critic_chain()

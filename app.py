@@ -3,17 +3,8 @@
 import streamlit as st
 import os
 
-# st.write("Environment key exists:",
-#          bool(os.getenv("GROQ_API_KEY")))
-
-# st.write("Streamlit secret exists:",
-#          "GROQ_API_KEY" in st.secrets)
-
-# st.write("Tavily secret exists:",
-#          "TAVILY_API_KEY" in st.secrets)
-
-
 from pipeline import run_research_pipeline
+from pdf_generator import generate_pdf
 
 st.set_page_config(page_title="Research", page_icon="◦", layout="centered")
 
@@ -193,6 +184,45 @@ html, body, button, input, label, .stTabs [role="tab"] {{
     unsafe_allow_html=True,
 )
 
+# ---------- sidebar: model configuration ----------
+AVAILABLE_MODELS = [
+    "openai/gpt-oss-120b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "mixtral-8x7b-32768",
+    "gemma2-9b-it",
+]
+
+with st.sidebar:
+    st.markdown("### ⚙️ Model Configuration")
+    st.markdown("---")
+
+    selected_model = st.selectbox(
+        "Model",
+        options=AVAILABLE_MODELS,
+        index=0,
+        help="Choose the Groq model to use. Defaults to openai/gpt-oss-120b.",
+    )
+
+    user_api_key = st.text_input(
+        "Groq API key (optional)",
+        type="password",
+        placeholder="gsk_...",
+        help="Leave blank to use the server-configured key. Your key is stored only in this session and never logged.",
+    )
+
+    # Store in session so the key survives reruns within the same session
+    if user_api_key:
+        st.session_state["user_api_key"] = user_api_key
+    elif "user_api_key" not in st.session_state:
+        st.session_state["user_api_key"] = None
+
+    st.caption("API keys are session-only and are never saved or logged.")
+    st.markdown("---")
+    st.caption("Deep Research System")
+
+
+# ---------- step progress ----------
 STEPS = [
     "Searching the web",
     "Reading the best sources",
@@ -248,7 +278,10 @@ if go:
         render_steps(slot, 0)
         try:
             st.session_state["result"] = run_research_pipeline(
-                topic.strip(), on_step=lambda i: render_steps(slot, i)
+                topic.strip(),
+                on_step=lambda i: render_steps(slot, i),
+                model_name=selected_model,
+                api_key=st.session_state.get("user_api_key"),
             )
             st.session_state["topic"] = topic.strip()
             slot.empty()
@@ -259,21 +292,99 @@ if go:
 
 result = st.session_state.get("result")
 if result:
-    report_tab, review_tab, sources_tab = st.tabs(["Report", "Review", "Sources"])
+    report_tab, review_tab, sources_tab, perf_tab = st.tabs(
+        ["Report", "Review", "Sources", "Performance"]
+    )
 
+    # ------------------------------------------------------------------ #
+    # Report tab
+    # ------------------------------------------------------------------ #
     with report_tab:
         st.markdown(result["final_report"])
-        st.download_button(
-            "Download report",
-            data=result["final_report"],
-            file_name=f"{st.session_state.get('topic', 'report')[:40].strip().replace(' ', '_')}.md",
-            mime="text/markdown",
-        )
 
+        dl_col, pdf_col = st.columns(2, gap="small")
+
+        with dl_col:
+            st.download_button(
+                "Download report (Markdown)",
+                data=result["final_report"],
+                file_name=f"{st.session_state.get('topic', 'report')[:40].strip().replace(' ', '_')}.md",
+                mime="text/markdown",
+            )
+
+        with pdf_col:
+            topic_label = st.session_state.get("topic", "Research Report")
+            try:
+                pdf_bytes = generate_pdf(
+                    title=topic_label,
+                    report_markdown=result["final_report"],
+                )
+                st.download_button(
+                    "Download report (PDF)",
+                    data=pdf_bytes,
+                    file_name=f"{topic_label[:40].strip().replace(' ', '_')}.pdf",
+                    mime="application/pdf",
+                )
+            except Exception as pdf_err:
+                st.warning(f"PDF generation failed: {pdf_err}")
+
+    # ------------------------------------------------------------------ #
+    # Review tab
+    # ------------------------------------------------------------------ #
     with review_tab:
         st.markdown(result["critic_report"])
 
+    # ------------------------------------------------------------------ #
+    # Sources tab
+    # ------------------------------------------------------------------ #
     with sources_tab:
         st.markdown(result["search_result"])
         with st.expander("Scraped text"):
             st.markdown(result["scraped_content"])
+
+    # ------------------------------------------------------------------ #
+    # Performance tab
+    # ------------------------------------------------------------------ #
+    with perf_tab:
+        perf = result.get("performance", {})
+        if not perf:
+            st.info("No performance data available.")
+        else:
+            # Summary row
+            total_time = perf.get("total_time_sec", 0)
+            total_tokens = perf.get("total_tokens", 0)
+            cost = perf.get("estimated_cost_usd", 0.0)
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Total time", f"{total_time}s")
+            m2.metric("Tokens tracked", f"{total_tokens:,}")
+            m3.metric("Est. cost", f"${cost:.5f}")
+
+            st.markdown("---")
+            st.markdown("#### Step breakdown")
+
+            steps = perf.get("steps", [])
+            if steps:
+                # Build a simple table
+                col_name, col_time, col_in, col_out = st.columns([2.5, 1.2, 1.2, 1.2])
+                col_name.markdown("**Step**")
+                col_time.markdown("**Time (s)**")
+                col_in.markdown("**Tokens in**")
+                col_out.markdown("**Tokens out**")
+
+                for step in steps:
+                    c1, c2, c3, c4 = st.columns([2.5, 1.2, 1.2, 1.2])
+                    c1.write(step["name"])
+                    c2.write(str(step["time_sec"]))
+                    t_in = step["tokens_in"]
+                    t_out = step["tokens_out"]
+                    c3.write(str(t_in) if t_in else "—")
+                    c4.write(str(t_out) if t_out else "—")
+
+            st.markdown("---")
+            st.caption(
+                "Token counts come from Groq response metadata (available on agent steps). "
+                "Chain steps (Writer, Critic) return plain strings via StrOutputParser, "
+                "so their token counts are not captured here. "
+                "Cost estimate uses $0.0001 / 1K tokens and is approximate."
+            )
